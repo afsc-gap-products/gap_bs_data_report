@@ -15,9 +15,9 @@ str0_srvys <- gsub(pattern = " ,", replacement = ",",
 # Survey coverage --------------------------------------------------------------
 str0_coverage <- ifelse(srvy == "NEBS", 
                    # NBS + EBS
-                   paste0("The surveys occurred from May to August and covered the eastern and northern Bering Sea continental shelf (bottom depths between 20 and 200 m) from the Alaska mainland coast west to the U.S.-Russia Maritime Boundary, and from the Alaska Peninsula north to the Bering Strait. "), 
+                   paste0("The surveys occurred from ", haul_cruises_maxyr$start_mo_long[haul_cruises_maxyr$start_date_haul == min(haul_cruises_maxyr$start_date_haul)]," to ", haul_cruises_maxyr$end_mo_long[haul_cruises_maxyr$end_date_haul == max(haul_cruises_maxyr$end_date_haul)]," and covered the eastern and northern Bering Sea continental shelf (bottom depths between 20 and 200 m) from the Alaska mainland coast in the east to the U.S.-Russia Maritime Boundary in the west, and from the Alaska Peninsula north in the south to the Bering Strait in the north. "), 
                    # EBS
-                   paste0("The survey occurred from May to August and covers the eastern Bering Sea continental shelf (bottom depths between 20 and 200 m), from the Alaska mainline coast to the U.S.-Russia Maritime Boundary from the Alaska Peninsula to roughly 62°N. "))
+                   paste0("The survey occurred from May to August and covers the eastern Bering Sea continental shelf (bottom depths between 20 and 200 m), from the Alaska mainline coast in the east to the U.S.-Russia Maritime Boundary in the west from the Alaska Peninsula in the south to roughly 62°N. "))
 
 # Station count ----------------------------------------------------------------
 vessels0 <- vessels|> 
@@ -56,7 +56,7 @@ str0 <- paste0("The mean bottom and surface temperatures ",
                 temp0$bt, "°C and ", temp0$st, "°C, were ",
                 temp0$bt_case, # only need to list one
                 " than the time-series averages of ",
-       temp0$bt_mean, "°C and ", temp0$st_mean, "°C. ")
+       temp0$bt_mean, "°C and ", temp0$st_mean, "°C, respectively. ")
 
 } else {
   str0 <- ""
@@ -164,8 +164,9 @@ str0_biomass <- paste0(
   " invertebrate taxa were identified in the survey", plural_surveys, ifelse(plural_surveys == "s",", combined", ""),". ") 
 # Conclusion -------------------------------------------------------------------
 
-str0_conclusion <- paste0(ifelse(srvy == "NEBS", "Distributional shifts in the abundance of some species may reflect northward movement during recent warm years. Some species may shift south when seasonal sea ice cover becomes more extensive. ", paste0("The northern Bering Sea survey was not completed in ",maxyr,". ")), 
-                          "This annual variation underscores the need to continue annual survey monitoring of Bering Sea fish and invertebrate populations to gauge their responses to a changing climate.")
+str0_conclusion <- paste0(ifelse(srvy == "NEBS", "", paste0("The northern Bering Sea survey was not conducted in ",maxyr," in lieu of survey and trawl modernization research efforts. ")), 
+                          "Distributional shifts in the abundance of some species may reflect northward movement during recent warm years. Some species may shift south when seasonal sea ice cover becomes more extensive. ", 
+                          "The annual ecosystem variation in this region underscores the need to continue annual survey monitoring of Bering Sea fish and invertebrate populations to gauge their responses to a changing climate.")
 
 ```
 

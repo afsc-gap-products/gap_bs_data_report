@@ -1879,7 +1879,7 @@ if (sum(table_raw$catch_min <= 250) == nrow(table_raw)) {
 
 if (sum(table_raw$catch_min >= 250) != nrow(table_raw)) {
   header <- paste0(header, 
-                   "Too few organisms were observed on the ", text_list(tolower(table_raw$`Bering Sea\nSurvey`[table_raw$catch_min <= 250]))," Bering Sea survey to share meaningful percent change of total biomass values",ifelse(sum(table_print0 == "-")>0, " (note cells with '-')", ""),", so observed values are shared instead. ")      
+                   "Too few organisms were observed on the ", maxyr, " ", text_list(tolower(table_raw$`Bering Sea\nSurvey`[table_raw$catch_min <= 250]))," Bering Sea survey to share percent change of total biomass values",ifelse(sum(table_print0 == "-")>0, " (note cells with '-')", ""),", so observed values are shown instead. ")      
 }
 
 
@@ -2412,8 +2412,8 @@ header <- paste0(
   " ",
   "(A) CPUE distribution (kg/km^2^) from ",range_text(c(maxyr, compareyr))," and ",
   
-  "(B) biomass and population time series estimated from the ",
-  substr(x = gsub("[^0-9]", "", data_timeseries_txt), start = 1, stop = 4),"-2025 ", 
+  "(B) time series of estimated biomass and population from the ",
+  substr(x = gsub("[^0-9]", "", data_timeseries_txt), start = 1, stop = 4),"-",maxyr," ", 
   ifelse(exists("comm_size"), "", fig_srvy), 
   "survey",fig_srvy_plural," (points and solid lines, with estimated 95% confidence interval error bars). The time series mean (dashed lines) in the ",
   ifelse(spp_file == "tunicates", 
@@ -2422,7 +2422,7 @@ header <- paste0(
                 "t", # temp$unit_Biomass,  
                 " biomass", 
                 collapse = "; "),  
-         paste0(temp$srvy, ": ", 
+         paste0(temp$srvy_long, " is ", 
                 formatC(x = temp$val_mean_Biomass, digits = 0, big.mark = ",", format = "f"), " ", 
                 "t", # temp$unit_Biomass,  
                 " biomass", 
