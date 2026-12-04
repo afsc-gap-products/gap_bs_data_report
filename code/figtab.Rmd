@@ -2841,7 +2841,8 @@ tab_app_fish_ <- function(temp,
           id_cols = length_mm, 
           names_from = sex, 
           values_from = population_count, 
-          values_fill = 0) 
+          values_fill = 0) |> 
+        dplyr::relocate(length_mm, unsexed, males, females)
       
       if (!("males" %in% names(table_raw))) {
         table_raw$males <- 0
@@ -3223,7 +3224,7 @@ for (i in 1:2) {
   
   table_print <- table_raw |>
     flextable::flextable() |> 
-    flextable::merge_v() |> 
+    flextable::merge_v(j = c("Survey", "Years", "Table")) |> 
     theme_flextable_nmfstm(row_lines = TRUE, 
                            pgwidth = full_page_portrait_width) 
   

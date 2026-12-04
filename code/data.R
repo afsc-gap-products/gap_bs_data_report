@@ -388,7 +388,7 @@ if (maxyr >= 2024) { # remove corner stations
 
 # if NBS is not released
 
-cruises_race <- race_data_cruises0|> 
+cruises_race <- race_data_cruises0 |> 
   dplyr::mutate(year = as.numeric(substr(x = cruise, 1, 4)), 
                 srvy = dplyr::case_when(
                   substr(cruise, 6, 6) == 1 ~ "EBS", 

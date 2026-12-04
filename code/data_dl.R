@@ -95,9 +95,9 @@ error_loading
 # Pull data from RACE_DATA and CRAB --------------------------------------------
 
 locations <- c(
-  "foodlab.predprey",
-  "foodlab.haul",
-  "foodlab.nodc", 
+  # "foodlab.predprey",
+  # "foodlab.haul",
+  # "foodlab.nodc", 
   # "crab.gap_ebs_nbs_abundance_biomass", # Biomass
   # "crab.gap_ebs_nbs_crab_cpue", # CPUE
   # "crab.ebscrab", # length data
