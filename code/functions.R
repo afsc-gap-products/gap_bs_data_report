@@ -103,27 +103,27 @@ for (p in PKG) {
     if (p == 'coldpool') {
       pak::pak("afsc-gap-products/coldpool")
     } else if (p == "akgfmapas") {
-      pak::pak("afsc-gap-products/akgfmaps", build_vignettes = TRUE)
+      pak::pak("afsc-gap-products/akgfmaps")#, build_vignettes = TRUE)
     } else if (p == 'crabpack') {
-      remotes::install_github("AFSC-Shellfish-Assessment-Program/crabpack")
+      pak::pak("AFSC-Shellfish-Assessment-Program/crabpack")
     } else if (p == 'nwfscSurvey') {
-      remotes::install_github("pfmc-assessments/nwfscSurvey")
+      pak::pak("pfmc-assessments/nwfscSurvey")
     } else if (p == "gapctd") {
       pak::pak("afsc-gap-products/gapctd")
     } else if (p == 'gapindex') {
-      remotes::install_github("afsc-gap-products/gapindex")
+      pak::pak("afsc-gap-products/gapindex")
     } else if (p == "FishStatsUtils") {
-      remotes::install_github("James-Thorson/FishStatsUtils")
+      pak::pak("James-Thorson/FishStatsUtils")
     } else if (p == "surveyjoin") {
-      pak::pkg_install("DFO-NOAA-Pacific/surveyjoin")
+      pak::pak("DFO-NOAA-Pacific/surveyjoin")
     } else {
       install.packages(p)
     }
     require(p, character.only = TRUE)}
 }
 
-pandoc::pandoc_install("latest", force = TRUE)
-pandoc::pandoc_activate("latest")
+# pandoc::pandoc_install("latest", force = TRUE)
+# pandoc::pandoc_activate("latest")
 
 # extrafont::loadfonts(device = "win")
 

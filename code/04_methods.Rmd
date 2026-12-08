@@ -151,16 +151,16 @@ nickname <- "tab-stratum-areas"
 
 ## Survey Vessels and Trawl Gear
 
-```{r, vessel_method}
+```{r vessel_method}
 vessels0 <- vessels|> 
   dplyr::filter(vess_shape != "X")
 ```
 
 The `r maxyr` `r SURVEY` survey`r plural_surveys` `r ifelse(plural_surveys == "s", "were", "was")` conducted aboard the chartered commercial stern-trawlers `r text_list(vessels0$vessel_ital)` (Fig. \@ref(fig:fig-vessels)). `r ifelse(nrow(vessels0) == 1, "The vessel", "Both vessels") ` are house-forward trawlers with stern ramps. The overall length of `r text_list(paste0("the ", vessels0$vessel_ital, " is ", vessels0$length_m, " m (", vessels0$length_ft, " ft)") ) `. All fishing operations were conducted in compliance with national and regional protocols detailed in @RN933. Trawl sampling was conducted using 83-112 eastern otter trawls, each with a 25.3 m (83 ft) headrope and 34.1 m (112 ft) footrope (Figs. \@ref(fig:fig-trawl-gear-diagram-label) and \@ref(fig:fig-trawl-gear-blueprint)). The net was attached to tail chains with 54.9 m (180 ft or 30 fm) paired bridles. Each lower bridle had a 0.61 m (2 ft) chain extension connected to the lower wing edge to improve bottom tending. Steel "V" doors measuring 1.8 × 2.7 m (6 × 9 ft) and weighing 816 kg (1,800 lbs) each were used for spreading the net opening.
 
-A Marport Deep Sea Technologies Inc. net mensuration system was used to record net spread and height. Net spread was measured as the horizontal distance between two sensors attached on the upper bridles, immediately forward of the top wing tips (Fig. \@ref(fig:fig-trawl-gear-diagram-label)). Mean net spread values for estimating area swept per tow were calculated according to methods described by @RN910. Net height was measured from the headrope to the seafloor using a sensor mounted on the headrope. An Onset HOBO Pendant G Data Logger (accelerometer) in customized housing programmed to collect data in 1-second intervals was attached to the center of the footrope for use as a bottom contact sensor to determine tow duration based on footrope contact with the seafloor.
+A Marport Deep Sea Technologies Inc. net mensuration system was used to record net spread and height. Net spread was measured as the horizontal distance between two sensors attached on the upper bridles, immediately forward of the top wing tips (Fig. \@ref(fig:fig-trawl-gear-diagram-label)). Mean net spread values for estimating area swept per tow were calculated according to methods described by @RN910. Net height was measured from the headrope to the seafloor using a sensor mounted on the headrope. An Onset HOBO Pendant G Data Logger^[https://www.hobodataloggers.com/resources/documentation/10872-man-ua-004] (accelerometer) in customized housing programmed to collect data in 1-second intervals was attached to the center of the footrope for use as a bottom contact sensor to determine tow duration based on footrope contact with the seafloor.
 
-Temperature and depth profiles were recorded using a Sea-Bird SBE-39 temperature-depth recorder (Sea-Bird Electronics Inc., Bellevue, WA) attached to the headrope of the trawl. Observations were made at 3-second intervals at each station. Average bottom depth was calculated by adding the average net height to the average depth of the headrope while the net was in contact with the seafloor. 
+Temperature and depth profiles were recorded using a Sea-Bird SBE-39 temperature-depth recorder (Sea-Bird Electronics Inc., Bellevue, WA)^[https://www.seabird.com/hubfs/Product%20Assets/SBE%2039plus/Manuals/39plusrevB.pdf?hsLang=en] attached to the headrope of the trawl. Observations were made at 3-second intervals at each station. A Sea-Bird SBE 19plus V2 SeaCAT^[https://www.seabird.com/hubfs/Product%20Assets/SBE%2019plus%20V2%20SeaCAT/Manuals/SBE%2019plus%20V2%20User%20Manuals_Jan-2026.zip?hsLang=en] conductivity, temperature, and depth (CTD) instrument outfitted with an auxiliary dissolved oxygen sensor was configured for horizontal profiling and also deployed on the headrope of the trawl. Data from the CTD is instrument is processed using the *gapctd* package^[https://github.com/afsc-gap-products/gapctd] (v`r packageVersion("gapctd")`). Average bottom depth was calculated by adding the average net height to the average depth of the headrope while the net was in contact with the seafloor. 
 
 ```{r methods-net-width}
 temp <- 
@@ -194,7 +194,7 @@ if (sum(temp$N, na.rm = TRUE)>0) {
                    text_list(paste0(xunits(temp0$N), " tow", ifelse(temp0$N>1, "s", "")," on the ", temp0$vessel_ital)), ". ")
   }
   
-  str0 <- paste0(str0, "To estimate missing net width values, the *mgcv* R package [@RN997] was used to relate mean net width with the inverse scope (m) and mean net height (m) from valid tows following the relationship determined by @RN921, where $w$ is the net width (m), $h$ is the net height (m), $s$ is the scope, and $\\epsilon$ represents the modeled error
+  str0 <- paste0(str0, "To estimate missing net width values, the *mgcv* R package^[https://cran.r-project.org/web/packages/mgcv/index.html] (v`r packageVersion('mgcv')`) [@RN997] was used to relate mean net width with the inverse scope (m) and mean net height (m) from valid tows following the relationship determined by @RN921, where $w$ is the net width (m), $h$ is the net height (m), $s$ is the scope, and $\\epsilon$ represents the modeled error
 
 $$ w \\sim {s}^{-1} + h + \\frac{h}{s} + \\epsilon $$
 
@@ -242,7 +242,7 @@ obj$raw <- obj$raw|> # creates object called 'obj'
   dplyr::filter(srvy == "EBS")
 ```
 
-Select commercially and ecologically important species are additionally subsampled for lengthing. Subsamples targeted 100 specimens per species and aimed to cover the species' size range. For each specimen in a length subsample, sex was determined and then the length (fork or total, depending on the species) was measured to the nearest centimeter using barcode scan length boards and wands that entered measurements into tablets. 
+Select commercially and ecologically important species are additionally subsampled for length. Subsamples targeted 100 specimens per species and aimed to cover the species' size range. For each specimen in a length subsample, sex was determined and then the length (fork or total, depending on the species) was measured to the nearest centimeter using barcode scan length boards and wands that entered measurements into tablets using AFSC data-collection software.
 
 Pacific halibut are sampled as per agreement with the IPHC. Up to 100 Pacific halibut on the FV *Alaska Knight* were sampled for length, weight, sex, fin clip, and age (otoliths) by an IPHC sampler. Pacific halibut weights were estimated using an IPHC-established length-weight regression [@IPHC2023].
 
@@ -314,9 +314,11 @@ nickname <- "tab-stomach-collection-scheme"
 
 ## Catch Data Analysis
 
+Survey data products are produced using R (v`r R.version$major`.`r R.version$minor`) and several in-house R packages. Haul-level catch data are expanded to Design-based catch per unit effort (CPUE), population abundance, abundance-at-length, abundance-at-age, and biomass estimates using the *gapindex* package^[https://github.com/afsc-gap-products/gapindex] (v`r packageVersion("gapindex")`). Design-based estimates for commerical crab data are prepared using the *crabpack* package^[https://github.com/AFSC-Shellfish-Assessment-Program/crabpack] (v`r packageVersion("crabpack")`). Distribution maps were generated by the *akgfmaps* r package^[https://github.com/afsc-gap-products/akgfmaps] (v`r packageVersion("akgfmaps")`). Temperature patterns and the cold pool figures were created by the *coldpool* package^[https://github.com/afsc-gap-products/coldpool] (v`r packageVersion("coldpool")`). Improvements to the production-level data tables and from this data report to the last data report are described in the [Data Changes Appendix](#data-changes).
+
 The standard sampling procedures are described in detail by @RN939 and @RN933. Some species were grouped by family for catch data analysis because of their limited commercial value or an inability to identify to lower taxonomic level while in the field. 
 
-Mean catch per unit effort (CPUE) for each species was calculated in kilograms per square kilometer (kg/km^2^) and number of fish per square kilometer (no/km^2^) for each stratum  [@RN889; @RN910]. Area swept (km^2^) was computed as the linear distance towed, multiplied by the mean net width (m; @RN889; @RN910). Mean CPUE was calculated for individual strata and summed proportionally for the overall survey area. Design-based biomass (t) and population (count) estimates were calculated for each stratum by multiplying the stratum mean CPUE by the stratum area. Stratum estimates were then summed for total survey area estimates. 
+Mean CPUE for each species was calculated in kilograms per square kilometer (kg/km^2^) and number of fish per square kilometer (no/km^2^) for each stratum  [@RN889; @RN910]. Area swept (km^2^) was computed as the linear distance towed, multiplied by the mean net width (m; @RN889; @RN910). Mean CPUE was calculated for individual strata and summed proportionally for the overall survey area. Design-based biomass (t) and population (count) estimates were calculated for each stratum by multiplying the stratum mean CPUE by the stratum area. Stratum estimates were then summed for total survey area estimates. 
 
 For size composition estimates, the proportion of fish at each centimeter length interval (from subsamples at each station), weighted by CPUE (no/km^2^), was expanded to the stratum population. Stratum abundance-at-length estimates were summed for the total estimated size composition for the survey area.
 

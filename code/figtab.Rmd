@@ -1409,7 +1409,6 @@ for (i in 1:nrow(comb)) {
 
 nickname0 <- "tab-majortaxa-pchange-" 
 yrs <- c(maxyr, compareyr)
-# yrs <- analysisyrs[(length(analysisyrs)-3):length(analysisyrs)]
 
 table_raw0 <- 
   dplyr::left_join(
@@ -1427,87 +1426,107 @@ table_raw0 <-
     x = report_spp1 |> 
       dplyr::select(print_name, species_name = species_name1, species_code, taxon, table_bio_spp), 
     relationship = "many-to-many",
-    by = c("species_code")) |>
+    by = c("species_code")
+  ) |>
   dplyr::filter(table_bio_spp & 
                   !is.na(print_name) & 
                   !is.na(year)) |>
   dplyr::group_by(print_name, srvy, year, taxon) |> 
-  dplyr::summarise(biomass_mt = sum(biomass_mt, na.rm = TRUE)) |> 
-  dplyr::ungroup() |>
-  tidyr::pivot_wider(id_cols = c(srvy, print_name, taxon), 
-                     names_from = year, 
-                     values_from = biomass_mt) |> 
+  dplyr::summarise(biomass_mt = sum(biomass_mt, na.rm = TRUE), .groups = "drop") |>
+  tidyr::pivot_wider(
+    id_cols = c(srvy, print_name, taxon), 
+    names_from = year, 
+    values_from = biomass_mt
+  ) |> 
   dplyr::mutate(
-    print_name = gsub(pattern = "smelts (*Osmeridae*) include eulachon, capelin, and rainbow smelt",
-                      replacement = "smelts",
-                      x = print_name, fixed = TRUE), 
+    print_name = gsub(
+      pattern = "smelts (*Osmeridae*) include eulachon, capelin, and rainbow smelt",
+      replacement = "smelts",
+      x = print_name,
+      fixed = TRUE
+    ), 
     print_name1 = print_name, 
-    print_name = paste0(toupper(substr(print_name, start = 1, stop = 1)), substr(print_name, start = 2, stop = nchar(print_name))))
+    print_name = paste0(
+      toupper(substr(print_name, start = 1, stop = 1)),
+      substr(print_name, start = 2, stop = nchar(print_name))
+    )
+  )
 
 if ("NBS_compareyr" %in% names(table_raw0)) {
   table_raw0 <- table_raw0 |>   
     dplyr::mutate(
-      change_NBS = pchange(start = NBS_compareyr, end = maxyr, value_only = TRUE) )
+      change_NBS = pchange(start = NBS_compareyr, end = maxyr, value_only = TRUE)
+    )
 }
 
 table_raw0 <- table_raw0 |>   
   dplyr::mutate(
     change_EBS = pchange(start = EBS_compareyr, end = maxyr, value_only = TRUE),
-    # change = pchange(start = compareyr, end = maxyr, value_only = TRUE),
-    change0 = change_EBS, # change,
-    change = paste0(formatC(x = change0, big.mark=",", digits = 1, format = "f"), "%"),
-    dplyr::across(dplyr::starts_with("change"), # where(is.character), 
-                  ~ifelse(grepl(x = .x, pattern = "NA"), "", .x))
-    # dplyr::across(where(is.character), gsub, pattern = "NA", replacement = "") 
+    change0 = change_EBS,
+    change = paste0(formatC(x = change0, big.mark = ",", digits = 1, format = "f"), "%"),
+    dplyr::across(
+      dplyr::starts_with("change"),
+      ~ ifelse(grepl(x = .x, pattern = "NA"), "", .x)
+    )
   ) |>
-  dplyr::ungroup()  |>
+  dplyr::ungroup() |>
   dplyr::arrange(desc(change0))
 
-# identify which species complexes you need
-temp <- dplyr::right_join(
-  report_spp1 |> 
-    dplyr::select(print_name, species_name = species_name1, species_code, taxon, table_bio_spp), 
-  catch_haul_cruises |> 
-    dplyr::select(srvy, year, species_code, count) |> 
-    dplyr::filter(srvy %in% srvy1) |> 
-    dplyr::filter(year %in% yrs)) |> 
-  dplyr::group_by(print_name, srvy, year) |> 
-  dplyr::summarise(count = sum(count, na.rm = TRUE)) |> 
-  dplyr::group_by(print_name, srvy) |> 
-  dplyr::summarise(count_min = min(count, na.rm = TRUE)) |> 
-  dplyr::filter(!is.na(srvy)) |> 
-  dplyr::rename(print_name1 = print_name)
+# Identify minimum catch counts per print_name1 and survey
+temp <- catch_haul_cruises |> 
+  dplyr::select(srvy, year, species_code, count) |> 
+  dplyr::filter(srvy %in% srvy1, year %in% yrs) |> 
+  dplyr::left_join(
+    report_spp1 |> dplyr::select(print_name1 = print_name, species_code, table_bio_spp),
+    by = "species_code",
+    relationship = "many-to-many"
+  ) |>
+  dplyr::filter(table_bio_spp & !is.na(print_name1)) |>
+  dplyr::mutate(
+    print_name1 = gsub(
+      pattern = "smelts (*Osmeridae*) include eulachon, capelin, and rainbow smelt",
+      replacement = "smelts",
+      x = print_name1,
+      fixed = TRUE
+    )
+  ) |>
+  dplyr::group_by(print_name1, srvy, year) |> 
+  dplyr::summarise(count = sum(count, na.rm = TRUE), .groups = "drop") |> 
+  dplyr::group_by(print_name1, srvy) |> 
+  dplyr::summarise(count_min = min(count, na.rm = TRUE), .groups = "drop") |>
+  dplyr::filter(!is.na(srvy))
 
-table_raw0 <- dplyr::left_join(table_raw0, temp)
-# table_raw  <- table_raw0
+table_raw0 <- dplyr::left_join(table_raw0, temp, by = c("print_name1", "srvy"))
 
 table_print0 <- table_raw0 |> 
   dplyr::select(-print_name1) |> 
+  dplyr::filter(!is.na(change0)) |>
   dplyr::mutate(
-    dplyr::across(dplyr::starts_with("change"), formatC, big.mark=",", digits = 0, format = "f"), 
-    dplyr::across(dplyr::starts_with("change"), gsub, pattern = "NA%", replacement = ""), 
-    dplyr::across(dplyr::ends_with("yr"), formatC, big.mark=",", digits = 0, format = "f"), 
-    dplyr::across(dplyr::ends_with("yr"), gsub, pattern = "NA%", replacement = "") , 
-    dplyr::across(dplyr::everything(), gsub, pattern = "NA", replacement = "-") )  |>
-  dplyr::filter(!is.na(`change0`)) |>
-  dplyr::relocate(print_name, maxyr, dplyr::starts_with("compareyr")) |> 
-  dplyr::mutate(change = ifelse(as.numeric(count_min) < 100, "-", change))
+    change = ifelse(!is.na(count_min) & count_min < 100, "-", change),
+    dplyr::across(
+      dplyr::ends_with("yr"),
+      ~ formatC(.x, big.mark = ",", digits = 0, format = "f")
+    ),
+    dplyr::across(
+      dplyr::ends_with("yr"),
+      ~ gsub(pattern = "NA", replacement = "-", x = .x)
+    )
+  ) |>
+  dplyr::relocate(print_name, maxyr, dplyr::starts_with("compareyr"))
 
-# reorder table to accommodate "-" %'s
+# Reorder table (positive changes first, then zero/negative)
 table_print0 <- dplyr::bind_rows(
-  table_print0 |> dplyr::filter(change0 > 0 & change != "-"),
-  table_print0 |> dplyr::filter(change0 <= 0 & change != "-")#, 
-  # table_print0 |> dplyr::filter(change == "-")
+  table_print0 |> dplyr::filter(change0 > 0),
+  table_print0 |> dplyr::filter(change0 <= 0)
 )
 
-
-names(table_print0)[ names(table_print0) == "maxyr"] <- maxyr
-names(table_print0)[ names(table_print0) == "EBS_compareyr"] <- compareyr["EBS"]
+names(table_print0)[names(table_print0) == "maxyr"] <- maxyr
+names(table_print0)[names(table_print0) == "EBS_compareyr"] <- compareyr["EBS"]
 if ("NBS_compareyr" %in% names(table_print0)) {
-  names(table_print0)[ names(table_print0) == "NBS_compareyr"] <- compareyr["NBS"]
+  names(table_print0)[names(table_print0) == "NBS_compareyr"] <- compareyr["NBS"]
 }
 
-for (i in 1:c(nrow(haul_cruises_maxyr))) {
+for (i in 1:nrow(haul_cruises_maxyr)) {
   
   if (haul_cruises_maxyr$srvy[i] == "NBS") {
     yrs0 <- c(maxyr, compareyr[names(compareyr) == "NBS"])
@@ -1515,52 +1534,62 @@ for (i in 1:c(nrow(haul_cruises_maxyr))) {
     yrs0 <- c(maxyr, compareyr[names(compareyr) == "EBS"])
   }
   
-  table_raw  <- table_raw0 |> 
+  table_raw <- table_raw0 |> 
     dplyr::filter(srvy == haul_cruises_maxyr$srvy[i]) |> 
     dplyr::select_if(~ !all(is.na(.)))
   
-  whoismissing <- setdiff(as.numeric(names(table_print0)[grepl(pattern = "2", x = names(table_print0))]), yrs)
+  whoismissing <- setdiff(
+    as.numeric(names(table_print0)[grepl(pattern = "2", x = names(table_print0))]),
+    yrs
+  )
   
   nickname <- paste0(nickname0, haul_cruises_maxyr$srvy[i]) 
   header <- paste0(
     "Total estimated biomass (t) and the percent change for predominant fish and invertebrate taxa between the ",
-    compareyr[names(compareyr) == haul_cruises_maxyr$srvy[i]]," and ",maxyr," ", 
+    compareyr[names(compareyr) == haul_cruises_maxyr$srvy[i]], " and ", maxyr, " ", 
     haul_cruises_maxyr$srvy_long[i], 
-    ' surveys', 
-    ifelse(length(whoismissing) == 0, "", paste0(" (note that the ", haul_cruises_maxyr$srvy_long[i]," was not surveyed in ", whoismissing, ")")),
-    '. Taxa are listed in descending order of percent change from ', compareyr[names(compareyr) == haul_cruises_maxyr$srvy[i]],' to ',maxyr,'. '#, 
-    # ifelse("-" %in% table_print0$change, paste0("Percent changes denoted with '-' indicate that fewer than 100 individuals were caught. ", ""))
-    )
-  # Crab data are summarized under other crabs and discussed in detail in the annual crab Technical Memorandum produced by the Shellfish Assessment Program. 
-  # 
-  # names(table_raw)[ names(table_raw) == "maxyr"] <- maxyr
-  # names(table_raw)[ names(table_raw) == "compareyr_EBS"] <- compareyr["EBS"]
-  # if ("compareyr_NBS" %in% names(table_raw)) {
-  #   names(table_raw)[ names(table_raw) == "compareyr_NBS"] <- compareyr["NBS"]
-  # }
+    " surveys", 
+    ifelse(
+      length(whoismissing) == 0,
+      "",
+      paste0(" (note that the ", haul_cruises_maxyr$srvy_long[i], " was not surveyed in ", whoismissing, ")")
+    ),
+    ". Taxa are listed in descending order of percent change from ",
+    compareyr[names(compareyr) == haul_cruises_maxyr$srvy[i]], " to ", maxyr, ". "
+  )
   
   table_print <- table_print0 |> 
-    dplyr::filter(srvy == haul_cruises_maxyr$srvy[i]) |> 
+    dplyr::filter(srvy == haul_cruises_maxyr$srvy[i]) |>
     dplyr::select(-srvy, -change0) |>  
     dplyr::select_if(~ !all(. == "-")) |>
-    flextable::flextable(col_keys = c("print_name",
-                                      yrs, 
-                                      "change")) |>
-    flextable::color(color = "red", # https://stackoverflow.com/questions/57474647/italic-and-color-in-an-r-flextable
-                     i = ~ grepl(pattern = "-[0-9]+", x = change), 
-                     j = "change") |> 
+    flextable::flextable(col_keys = c("print_name", as.character(yrs), "change")) |>
+    flextable::color(
+      color = "red",
+      i = ~ grepl(pattern = "-[0-9]+", x = change), 
+      j = "change"
+    ) |> 
     flextable::width(j = "change", width = 1) |> 
-    flextable::set_header_labels(.,
-                                 print_name = "Common name", 
-                                 dummy = "Scientific name", 
-                                 change = paste0("% Change (", maxyr, ", ", compareyr[names(compareyr) == haul_cruises_maxyr$srvy[i]], ")" )) |> 
-    theme_flextable_nmfstm(row_lines = TRUE, 
-                           pgwidth = full_page_portrait_width) |> 
+    flextable::set_header_labels(
+      print_name = "Common name", 
+      dummy = "Scientific name", 
+      change = paste0(
+        "% Change (", maxyr, ", ",
+        compareyr[names(compareyr) == haul_cruises_maxyr$srvy[i]], ")"
+      )
+    ) |> 
+    theme_flextable_nmfstm(
+      row_lines = TRUE, 
+      pgwidth = full_page_portrait_width
+    ) |> 
     flextable::align(part = "all", align = "right") |>
     flextable::align(part = "all", align = "left", j = c("print_name"))
   
-  res <- knitr::knit_child(text = knitr::knit_expand( file = paste0(dir_code, "_child_save_figtab.Rmd")), quiet = TRUE)
+  res <- knitr::knit_child(
+    text = knitr::knit_expand(file = paste0(dir_code, "_child_save_figtab.Rmd")),
+    quiet = TRUE
+  )
 }
+
 ```
 
 ```{r tab-biomass-pchange-pres}
@@ -2789,7 +2818,7 @@ if (srvy == "NEBS") {
 
 # Appendix C and D
 
-## tab_fish_*_prep
+## tab_app_*_prep
 
 ```{r tab_app_fish_*_prep}
 
@@ -2841,8 +2870,7 @@ tab_app_fish_ <- function(temp,
           id_cols = length_mm, 
           names_from = sex, 
           values_from = population_count, 
-          values_fill = 0) |> 
-        dplyr::relocate(length_mm, unsexed, males, females)
+          values_fill = 0)
       
       if (!("males" %in% names(table_raw))) {
         table_raw$males <- 0
@@ -2854,7 +2882,8 @@ tab_app_fish_ <- function(temp,
         table_raw$unsexed <- 0
       }
       
-      table_raw <- table_raw |>
+      table_raw <- table_raw |> 
+        dplyr::relocate(length_mm, unsexed, males, females) |>
         dplyr::mutate(
           total = males + females + unsexed) |>
         dplyr::arrange(length_mm) |> 
@@ -2930,11 +2959,11 @@ for (i in 1:length(list_tables0)) {
   for (jjj in 1:length(a)) { assign(names(a)[jjj], a[[jjj]]) }
   
   # Save table
-  res <- knitr::knit_child(
-    text = knitr::knit_expand(
-      file = paste0(dir_code, "_child_save_figtab.Rmd")), 
-    quiet = TRUE
-  )
+  # res <- knitr::knit_child(
+  #   text = knitr::knit_expand(
+  #     file = paste0(dir_code, "_child_save_figtab.Rmd")), 
+  #   quiet = TRUE
+  # )
 }
 ```
 

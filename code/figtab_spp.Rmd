@@ -1950,6 +1950,8 @@ res <- knitr::knit_child(text = knitr::knit_expand( file = paste0(dir_code, "_ch
 ```{r tab-est-[spp]-[wt or num], eval = ((report_title == "data") & spp_table_cpue)}
 nickname0 <- paste0("tab-est-", spp_file, "-")
 
+divby00 <- 1e3
+
 if (length(spp_code) > 1) {
   table_raw <- biomass |>
     dplyr::filter(common_name %in% spp_print)
@@ -2026,10 +2028,10 @@ if (sum(temp$biomass_mt[temp$stratum == "Total"] != 0, na.rm = TRUE) > 0) {
       
       if (nrow(table_raw) != 0) { # if none were caught, don't do any of this
         
-        cpue_kgkm2_mean0<-find_units(unit = "kg/km²", unt = "kg/km²", dat = table_raw$cpue_kgkm2_mean[table_raw$cpue_kgkm2_mean != 0])
-        cpue_kgkm2_sd0 <- find_units(unit = "kg/km²", unt = "kg/km²", table_raw$cpue_kgkm2_sd[table_raw$cpue_kgkm2_sd != 0])
-        biomass_mt0 <- find_units(unit = "t", unt = "t", table_raw$biomass_mt [table_raw$biomass_mt  != 0])
-        biomass_sd0 <- find_units(unit = "t", unt = "t", table_raw$biomass_sd[table_raw$biomass_sd != 0])
+        cpue_kgkm2_mean0<-find_units(divby = divby00, unit = "kg/km²", unt = "kg/km²", dat = table_raw$cpue_kgkm2_mean[table_raw$cpue_kgkm2_mean != 0])
+        cpue_kgkm2_sd0 <- find_units(divby = divby00, unit = "kg/km²", unt = "kg/km²", table_raw$cpue_kgkm2_sd[table_raw$cpue_kgkm2_sd != 0])
+        biomass_mt0 <- find_units(divby = divby00, unit = "t", unt = "t", table_raw$biomass_mt [table_raw$biomass_mt  != 0])
+        biomass_sd0 <- find_units(divby = divby00, unit = "t", unt = "t", table_raw$biomass_sd[table_raw$biomass_sd != 0])
         
         header <- paste0("Mean CPUE",cpue_kgkm2_mean0$unit_word,
                          " with standard deviation (SD;",
@@ -2110,10 +2112,10 @@ if (sum(temp$biomass_mt[temp$stratum == "Total"] != 0, na.rm = TRUE) > 0) {
       
       if (nrow(table_raw) != 0) { # if none were caught, don't do any of this
         
-        cpue_nokm2_mean0 <- find_units(unit = "no/km²", unt = "no/km²", dat = table_raw$cpue_nokm2_mean[table_raw$cpue_nokm2_mean != 0])
-        cpue_nokm2_sd0 <- find_units(unit = "no/km²", unt = "no/km²", table_raw$cpue_nokm2_sd[table_raw$cpue_nokm2_sd != 0])
-        population_count0 <- find_units(unit = "", unt = "", table_raw$population_count[table_raw$population_count != 0])
-        population_sd0 <- find_units(unit = "", unt = "", table_raw$population_sd[table_raw$population_sd != 0])
+        cpue_nokm2_mean0 <- find_units(divby = divby00, unit = "no/km²", unt = "no/km²", dat = table_raw$cpue_nokm2_mean[table_raw$cpue_nokm2_mean != 0])
+        cpue_nokm2_sd0 <- find_units(divby = divby00, unit = "no/km²", unt = "no/km²", table_raw$cpue_nokm2_sd[table_raw$cpue_nokm2_sd != 0])
+        population_count0 <- find_units(divby = divby00, unit = "", unt = "", table_raw$population_count[table_raw$population_count != 0])
+        population_sd0 <- find_units(divby = divby00, unit = "", unt = "", table_raw$population_sd[table_raw$population_sd != 0])
         
         header <- paste0("Mean CPUE", cpue_nokm2_mean0$unit_word,
                          " with standard deviation (SD;",
@@ -2227,7 +2229,7 @@ if (sum(temp$biomass_mt[temp$stratum == "Total"] != 0, na.rm = TRUE) > 0) {
       flextable::hline(i = ~ (stratum == "Total"), part = "body")
     }
     
-    # res <- knitr::knit_child(text = knitr::knit_expand( file = paste0(dir_code, "_child_save_figtab.Rmd")), quiet = TRUE)
+    res <- knitr::knit_child(text = knitr::knit_expand( file = paste0(dir_code, "_child_save_figtab.Rmd")), quiet = TRUE)
   }
 }
 ```
@@ -2274,6 +2276,12 @@ pres_timeseries1 <- data_timeseries +
     axis.text = element_text(size = 8), 
     plot.margin = grid::unit(c(0,0,0,0), "mm"),
     legend.position = c(0.25, 0.98))
+
+if (plural_surveys == "") {
+  pres_timeseries1 <- pres_timeseries1 +
+    ggplot2::theme(legend.position = "none")
+}
+
 pres_timeseries1 <- cowplot::ggdraw(pres_timeseries1) +
   cowplot::draw_label("B", x = 0.0, y = 0.95, 
                       hjust = 0, vjust = 0, size = 16)
@@ -2295,7 +2303,16 @@ if (spp_plot_sizecomp) {
       legend.background = element_blank(), 
       legend.key = element_blank()
     )
-  comm_size1 <- cowplot::ggdraw(comm_size1) +
+  
+  if (plural_surveys == "") {
+  comm_size1 <- comm_size1 +
+    ggplot2::theme(
+      strip.background = element_blank(),
+      strip.text = element_blank()
+    )
+  }
+  
+    comm_size1 <- cowplot::ggdraw(comm_size1) +
     cowplot::draw_label("C", x = 0.0, y = 0.95, 
                         hjust = 0, vjust = 0, size = 16)
   
