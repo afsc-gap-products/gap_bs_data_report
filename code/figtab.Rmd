@@ -1502,7 +1502,7 @@ table_print0 <- table_raw0 |>
   dplyr::select(-print_name1) |> 
   dplyr::filter(!is.na(change0)) |>
   dplyr::mutate(
-    change = ifelse(!is.na(count_min) & count_min < 100, "-", change),
+    change = ifelse(!is.na(count_min) & count_min < 250, "-", change),
     dplyr::across(
       dplyr::ends_with("yr"),
       ~ formatC(.x, big.mark = ",", digits = 0, format = "f")
@@ -1515,6 +1515,9 @@ table_print0 <- table_raw0 |>
   dplyr::relocate(print_name, maxyr, dplyr::starts_with("compareyr"))
 
 # Reorder table (positive changes first, then zero/negative)
+table_print0 <- table_print0 |> 
+  dplyr::filter(change != "-")
+
 table_print0 <- dplyr::bind_rows(
   table_print0 |> dplyr::filter(change0 > 0),
   table_print0 |> dplyr::filter(change0 <= 0)
@@ -2883,7 +2886,6 @@ tab_app_fish_ <- function(temp,
       }
       
       table_raw <- table_raw |> 
-        dplyr::relocate(length_mm, unsexed, males, females) |>
         dplyr::mutate(
           total = males + females + unsexed) |>
         dplyr::arrange(length_mm) |> 
@@ -2902,7 +2904,8 @@ tab_app_fish_ <- function(temp,
         dplyr::mutate(across((ends_with("prop")), 
                              formatC, big.mark=",", digits = 4, format = "f")) |>
         dplyr::mutate(across(where(is.numeric), 
-                             formatC, big.mark=",", digits = 0, format = "f"))
+                             formatC, big.mark=",", digits = 0, format = "f")) |>
+        dplyr::relocate(length_mm, unsexed, males, females, total, prop, cumprop)
       
       table_print <- table_raw |>
         flextable::flextable() |> 
@@ -2959,11 +2962,11 @@ for (i in 1:length(list_tables0)) {
   for (jjj in 1:length(a)) { assign(names(a)[jjj], a[[jjj]]) }
   
   # Save table
-  # res <- knitr::knit_child(
-  #   text = knitr::knit_expand(
-  #     file = paste0(dir_code, "_child_save_figtab.Rmd")), 
-  #   quiet = TRUE
-  # )
+  res <- knitr::knit_child(
+    text = knitr::knit_expand(
+      file = paste0(dir_code, "_child_save_figtab.Rmd")), 
+    quiet = TRUE
+  )
 }
 ```
 
@@ -3178,7 +3181,7 @@ table_raw <- table_collated |>
   tidyr::pivot_wider(id_cols = role, 
                      names_from = key, 
                      values_from = combined_names,
-                     values_fill = "-") |>
+                     values_fill = " -") |>
   dplyr::left_join(role_order, by = "role") |>
   dplyr::arrange(order) |>
   dplyr::select(-order)
