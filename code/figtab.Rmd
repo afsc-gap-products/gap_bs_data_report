@@ -1255,12 +1255,13 @@ table_raw0 <- biomass  |>
   tidyr::pivot_wider(id_cols = c("group", "taxon", "taxon0", "srvy", "total"), 
                      names_from = c("stratum"), 
                      values_from = c("biomass_mt", "ci"))  |> 
-  dplyr::arrange(taxon)|> 
+  dplyr::arrange(tolower(group), tolower(taxon)) |> 
   # 1. Group by all your text/identifier columns (update these names to match your actual data)
   dplyr::group_by(group, taxon, taxon0, srvy) |> 
   
   # 2. Summarize all numeric columns by summing them (this squashes the NAs and numbers together)
-  dplyr::summarise(across(where(is.numeric), ~sum(.x, na.rm = TRUE)), .groups = "drop")
+  dplyr::summarise(across(where(is.numeric), ~sum(.x, na.rm = TRUE)), .groups = "drop") |> 
+  dplyr::arrange(tolower(group), tolower(taxon)) 
 
 table_raw0 <- table_raw0 |> 
   dplyr::mutate(order = as.numeric(factor((table_raw0$group))), 
@@ -1271,8 +1272,8 @@ table_raw0$order[grepl(pattern = "other", x = table_raw0$group, ignore.case = TR
 table_raw0$order[grepl(pattern = "total", x = table_raw0$group, ignore.case = TRUE)] <- nrow(table_raw0)+20
 
 table_raw0 <- table_raw0  |> 
-  dplyr::arrange(taxon) |>
-  dplyr::arrange(srvy, taxon0, order) |>
+  dplyr::arrange(tolower(taxon)) |>
+  dplyr::arrange(srvy, tolower(taxon0), order) |>
   dplyr::mutate(
     CL95 = ci_999, 
     a = "±",

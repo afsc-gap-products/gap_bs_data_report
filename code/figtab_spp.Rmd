@@ -2283,7 +2283,7 @@ if (plural_surveys == "") {
 }
 
 pres_timeseries1 <- cowplot::ggdraw(pres_timeseries1) +
-  cowplot::draw_label("B", x = -0.05, y = 0.95, 
+  cowplot::draw_label("B", x = ifelse(spp_plot_sizecomp, -0.05, 0), y = 0.95, 
                       hjust = 0, vjust = 0, size = 16)
 
 if (spp_plot_sizecomp) {
@@ -2356,6 +2356,7 @@ temp1 <- cowplot::plot_grid(
   align = "v",   # Align vertically
   axis = "l",     # Align by the left axis
   rel_heights = c(.5,.5)) 
+
 temp1 <- cowplot::ggdraw(temp1) +
   cowplot::draw_label("A", x = 0.05, y = 0.95, 
                       hjust = 0, vjust = 0, size = 16)
@@ -2422,9 +2423,11 @@ fig_srvy <- paste0(paste0(tolower(pres_stats[,1]), collapse = " and "),
 fig_srvy_plural <- ifelse(nrow(pres_stats)>1, "s", "")
 
 temp <- data_timeseries_mean |> 
+  dplyr::select(-srvy_long) |> 
   dplyr::mutate(unit = gsub(".*\\(([^)]+)\\).*", "\\1", var_), 
                 val_mean = ifelse(val_mean <= 1, ">1", val_mean)) |>
-  tidyr::pivot_wider(id_cols = srvy, names_from = y_long, values_from = c("y_mean", "val_mean", "unit"))
+  tidyr::pivot_wider(id_cols = srvy, names_from = y_long, values_from = c("y_mean", "val_mean", "unit")) |>
+  dplyr::left_join(cruises_maxyr |> dplyr::select(srvy, srvy_long) |> distinct())
 
 header <- paste0(
   toupper(substr(x = spp_print, 1, 1)), substr(x = spp_print, 2, nchar(spp_print)), #ifelse(is.na(spp_sci), "", paste0(" (",spp_sci,")")), 
@@ -2436,7 +2439,7 @@ header <- paste0(
   ifelse(exists("comm_size"), "", fig_srvy), 
   "survey",fig_srvy_plural," (points and solid lines, with estimated 95% confidence interval error bars). The time series mean (dashed lines) in the ",
   ifelse(spp_file == "tunicates", 
-         paste0(temp$srvy, ": ", 
+         paste0(temp$srvy_long, " is ", 
                 formatC(x = temp$val_mean_Biomass, digits = 0, big.mark = ",", format = "f"), " ", 
                 "t", # temp$unit_Biomass,  
                 " biomass", 
