@@ -804,6 +804,7 @@ find_units <- function(unit = "", unt = "", dat, divby = NULL){
   
   return(list("divby" = divby, 
               "unit_word" = unit_word, 
+              "unit_w0rd" = paste0("x", divby, ifelse(x_ == "", "" , " "), x_), 
               "unit_wrd" = unit_wrd))
 }
 

@@ -2085,12 +2085,12 @@ if (sum(temp$biomass_mt[temp$stratum == "Total"] != 0, na.rm = TRUE) > 0) {
         
         table_print <- table_print |>
           flextable::set_header_labels(
-            cpue_kgkm2_mean = paste0("CPUE mean ", ifelse(cpue_kgkm2_mean0$unit_wrd=="", "", paste0("\n(",cpue_kgkm2_mean0$unit_wrd, ")"))),
-            cpue_kgkm2_sd = paste0("CPUE SD ", ifelse(cpue_kgkm2_sd0$unit_wrd=="", "", paste0("\n(",cpue_kgkm2_sd0$unit_wrd, ")"))),
-            biomass_mt = paste0("Biomass", ifelse(biomass_mt0$unit_wrd=="", "", paste0("\n(",biomass_mt0$unit_wrd, ")"))),
-            biomass_sd = paste0("Biomass SD ", ifelse(biomass_sd0$unit_wrd=="", "", paste0("\n(",biomass_sd0$unit_wrd, ")"))),
-            biomass_dw = paste0("95% LCL", ifelse(biomass_mt0$unit_wrd=="", "", paste0("\n(",biomass_mt0$unit_wrd, ")"))),
-            biomass_up = paste0("95% UCL", ifelse(biomass_mt0$unit_wrd=="", "", paste0("\n(",biomass_mt0$unit_wrd, ")"))),
+            cpue_kgkm2_mean = paste0("CPUE mean ", ifelse(cpue_kgkm2_mean0$unit_w0rd=="", "", paste0("\n(",cpue_kgkm2_mean0$unit_w0rd, ")"))),
+            cpue_kgkm2_sd = paste0("CPUE SD ", ifelse(cpue_kgkm2_sd0$unit_w0rd=="", "", paste0("\n(",cpue_kgkm2_sd0$unit_w0rd, ")"))),
+            biomass_mt = paste0("Biomass", ifelse(biomass_mt0$unit_w0rd=="", "", paste0("\n(",biomass_mt0$unit_w0rd, ")"))),
+            biomass_sd = paste0("Biomass SD ", ifelse(biomass_sd0$unit_w0rd=="", "", paste0("\n(",biomass_sd0$unit_w0rd, ")"))),
+            biomass_dw = paste0("95% LCL", ifelse(biomass_mt0$unit_w0rd=="", "", paste0("\n(",biomass_mt0$unit_w0rd, ")"))),
+            biomass_up = paste0("95% UCL", ifelse(biomass_mt0$unit_w0rd=="", "", paste0("\n(",biomass_mt0$unit_w0rd, ")"))),
             n_weight = "Hauls w/ weights"
           )
       }
@@ -2116,7 +2116,7 @@ if (sum(temp$biomass_mt[temp$stratum == "Total"] != 0, na.rm = TRUE) > 0) {
         cpue_nokm2_sd0 <- find_units(divby = divby00, unit = "no/km²", unt = "no/km²", table_raw$cpue_nokm2_sd[table_raw$cpue_nokm2_sd != 0])
         population_count0 <- find_units(divby = divby00, unit = "", unt = "", table_raw$population_count[table_raw$population_count != 0])
         population_sd0 <- find_units(divby = divby00, unit = "", unt = "", table_raw$population_sd[table_raw$population_sd != 0])
-        
+
         header <- paste0("Mean CPUE", cpue_nokm2_mean0$unit_word,
                          " with standard deviation (SD;",
                          gsub("[()]", "", cpue_nokm2_sd0$unit_word), ")",
@@ -2169,13 +2169,13 @@ if (sum(temp$biomass_mt[temp$stratum == "Total"] != 0, na.rm = TRUE) > 0) {
         
         table_print <- table_print |>
           flextable::set_header_labels(
-            cpue_nokm2_mean = paste0("CPUE mean", ifelse(cpue_nokm2_mean0$unit_wrd=="", "", paste0("\n(", cpue_nokm2_mean0$unit_wrd, ")"))),
-            cpue_nokm2_sd = paste0("CPUE SD ", ifelse(cpue_nokm2_sd0$unit_wrd=="", "", paste0("\n(", cpue_nokm2_sd0$unit_wrd, ")"))),
+            cpue_nokm2_mean = paste0("CPUE mean", ifelse(cpue_nokm2_mean0$unit_w0rd=="", "", paste0("\n(", cpue_nokm2_mean0$unit_w0rd, ")"))),
+            cpue_nokm2_sd = paste0("CPUE SD ", ifelse(cpue_nokm2_sd0$unit_w0rd=="", "", paste0("\n(", cpue_nokm2_sd0$unit_w0rd, ")"))),
             population_count = paste0("Population",
-                                      ifelse(population_count0$unit_wrd=="", "", paste0("\n(", population_count0$unit_wrd, ")"))),
-            population_sd = paste0("Population SD", ifelse(population_sd0$unit_wrd=="", "", paste0(" (", population_sd0$unit_wrd, ")"))),
-            population_dw = paste0("95% LCL", ifelse(population_count0$unit_wrd=="", "", paste0("\n(", population_count0$unit_wrd, ")"))),
-            population_up = paste0("95% UCL", ifelse(population_count0$unit_wrd=="", "", paste0("\n(", population_count0$unit_wrd, ")"))),
+                                      ifelse(population_count0$unit_w0rd=="", "", paste0("\n(", population_count0$unit_w0rd, ")"))),
+            population_sd = paste0("Population SD", ifelse(population_sd0$unit_w0rd=="", "", paste0(" (", population_sd0$unit_w0rd, ")"))),
+            population_dw = paste0("95% LCL", ifelse(population_count0$unit_w0rd=="", "", paste0("\n(", population_count0$unit_w0rd, ")"))),
+            population_up = paste0("95% UCL", ifelse(population_count0$unit_w0rd=="", "", paste0("\n(", population_count0$unit_w0rd, ")"))),
             n_count = "Hauls w/ counts"
           )
       }
@@ -2202,9 +2202,10 @@ if (sum(temp$biomass_mt[temp$stratum == "Total"] != 0, na.rm = TRUE) > 0) {
                              body_size = 10,
                              header_size = 10,
                              pgwidth = full_page_portrait_width)  |>
-      flextable::width(width = ((full_page_portrait_width-.6-.9)/6), unit = "in") |> # need to not account for the srvy_long column
-      flextable::width(j = 1, width = .6, unit = "in") |>
-      flextable::width(j = 2, width = .9, unit = "in") |>
+      flextable::width(width = c(.6, .8, .8, .8, .8, 1, 1, .7), unit = "in") |> 
+      # flextable::width(width = ((full_page_portrait_width-.6-.9)/6), unit = "in") |> # need to not account for the srvy_long column
+      # flextable::width(j = 1, width = .6, unit = "in") |>
+      # flextable::width(j = 2, width = .9, unit = "in") |>
       
       # flextable::width(j = (ncol(table_print0)-1), width = .9, unit = "in") |>
       # flextable::width(width = ((full_page_portrait_width-.4)/(ncol(table_print0)-1)), unit = "in") |>
@@ -2217,7 +2218,7 @@ if (sum(temp$biomass_mt[temp$stratum == "Total"] != 0, na.rm = TRUE) > 0) {
       table_print <- table_print |>
         flextable::set_header_labels(
           n_length = "Hauls w/ lengths") |>
-        flextable::width(width = .5, unit = "in", j = "n_length")
+        flextable::width(width = .35, unit = "in", j = "n_length")
     }
     
     if (length(unique(table_raw$srvy)) > 1) {
